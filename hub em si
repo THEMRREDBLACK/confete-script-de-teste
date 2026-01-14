@@ -1,0 +1,138 @@
+-- SERVICES
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0,320,0,180)
+frame.Position = UDim2.fromScale(0.5,0.5)
+frame.AnchorPoint = Vector2.new(0.5,0.5)
+frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+frame.BorderSizePixel = 0
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0,16)
+
+-- TOP BAR
+local top = Instance.new("Frame", frame)
+top.Size = UDim2.new(1,0,0,40)
+top.BackgroundColor3 = Color3.fromRGB(40,40,40)
+top.BorderSizePixel = 0
+Instance.new("UICorner", top).CornerRadius = UDim.new(0,16)
+
+local title = Instance.new("TextLabel", top)
+title.Size = UDim2.new(1,-80,1,0)
+title.Position = UDim2.new(0,12,0,0)
+title.BackgroundTransparency = 1
+title.Text = "CONFETE HUB"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.TextColor3 = Color3.new(1,1,1)
+
+-- HIDE BUTTON
+local hideBtn = Instance.new("TextButton", top)
+hideBtn.Size = UDim2.new(0,32,0,32)
+hideBtn.Position = UDim2.new(1,-40,0.5,-16)
+hideBtn.BackgroundColor3 = Color3.fromRGB(180,60,60)
+hideBtn.Text = "—"
+hideBtn.Font = Enum.Font.GothamBold
+hideBtn.TextSize = 22
+hideBtn.TextColor3 = Color3.new(1,1,1)
+hideBtn.BorderSizePixel = 0
+Instance.new("UICorner", hideBtn).CornerRadius = UDim.new(0,8)
+
+-- MAIN BUTTON
+local actionBtn = Instance.new("TextButton", frame)
+actionBtn.Size = UDim2.new(0.8,0,0,55)
+actionBtn.Position = UDim2.new(0.1,0,0.55,-20)
+actionBtn.BackgroundColor3 = Color3.fromRGB(255,80,80)
+actionBtn.Text = "SOLTAR FOGOS"
+actionBtn.Font = Enum.Font.GothamBold
+actionBtn.TextSize = 20
+actionBtn.TextColor3 = Color3.new(1,1,1)
+actionBtn.BorderSizePixel = 0
+Instance.new("UICorner", actionBtn).CornerRadius = UDim.new(0,14)
+
+-- SOUND
+local sound = Instance.new("Sound")
+sound.SoundId = "rbxassetid://1843529634"
+sound.Volume = 1
+sound.Parent = SoundService
+
+-- CONFETTI FUNCTION
+local function spawnConfetti()
+	for i = 1,70 do
+		local c = Instance.new("Frame", gui)
+		c.Size = UDim2.new(0,8,0,12)
+		c.Position = UDim2.new(math.random(),0,-0.1,0)
+		c.BackgroundColor3 = Color3.fromHSV(math.random(),1,1)
+		c.BorderSizePixel = 0
+		c.Rotation = math.random(0,360)
+		Instance.new("UICorner", c).CornerRadius = UDim.new(0,4)
+
+		local tween = TweenService:Create(
+			c,
+			TweenInfo.new(math.random(2,3), Enum.EasingStyle.Linear),
+			{
+				Position = UDim2.new(c.Position.X.Scale,0,1.1,0),
+				Rotation = c.Rotation + math.random(-360,360),
+				BackgroundTransparency = 1
+			}
+		)
+
+		tween:Play()
+		tween.Completed:Connect(function()
+			c:Destroy()
+		end)
+	end
+end
+
+-- BUTTON ACTION
+actionBtn.MouseButton1Click:Connect(function()
+	sound:Play()
+	spawnConfetti()
+end)
+
+-- HIDE / SHOW
+local hidden = false
+hideBtn.MouseButton1Click:Connect(function()
+	hidden = not hidden
+	frame.Visible = not hidden
+end)
+
+-- DRAG SYSTEM
+local dragging = false
+local dragStart, startPos
+
+top.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = frame.Position
+	end
+end)
+
+top.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = false
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+		local delta = input.Position - dragStart
+		frame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
